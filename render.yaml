@@ -1,0 +1,25 @@
+# Render Blueprint: web service (Next.js) + PostgreSQL
+services:
+  - type: web
+    name: pos-system
+    runtime: node
+    region: frankfurt
+    plan: 0.5c-512mb
+    buildCommand: npm ci --include=dev && npm run build
+    preDeployCommand: npx drizzle-kit push
+    startCommand: npm run start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: pos-db
+          property: connectionString
+
+databases:
+  - name: pos-db
+    region: frankfurt
+    plan: 0.1c-256mb
+    databaseName: pos
+    user: pos_user
